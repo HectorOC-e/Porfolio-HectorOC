@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import Sidebar from "@/components/admin/Sidebar";
+import MobileNav from "@/components/admin/MobileNav";
 import SessionIndicator from "@/components/admin/SessionIndicator";
 import { createClient } from "@/lib/supabase/server";
 
@@ -21,8 +22,9 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            gap: 16,
-            padding: "16px clamp(18px,4vw,40px)",
+            gap: 12,
+            flexWrap: "wrap",
+            padding: "14px clamp(18px,4vw,40px)",
             borderBottom: "1px solid var(--brd)",
             background: "var(--nav)",
             backdropFilter: "blur(14px)",
@@ -45,6 +47,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           </a>
           <SessionIndicator email={user.email ?? "sesión activa"} />
         </header>
+        <MobileNav />
         <main style={{ flex: 1, padding: "clamp(20px,4vw,40px)", maxWidth: 1000, width: "100%" }}>
           {children}
         </main>

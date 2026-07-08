@@ -2,16 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-
-const NAV = [
-  { key: "dashboard", label: "Dashboard", href: "/admin" },
-  { key: "hero", label: "Landing / Hero", href: "/admin/hero" },
-  { key: "stack", label: "Stack", href: "/admin/stack" },
-  { key: "experience", label: "Experiencia", href: "/admin/experience" },
-  { key: "projects", label: "Proyectos", href: "/admin/projects" },
-  { key: "contact", label: "Contacto", href: "/admin/contact" },
-  { key: "messages", label: "Mensajes", href: "/admin/messages" },
-];
+import { ADMIN_NAV as NAV, isActive } from "./nav-items";
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -57,7 +48,7 @@ export default function Sidebar() {
       </div>
 
       {NAV.map((item) => {
-        const active = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
+        const active = isActive(pathname, item.href);
         return (
           <Link
             key={item.key}
