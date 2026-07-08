@@ -17,10 +17,13 @@ export default function SessionIndicator({ email }: { email: string }) {
           fontFamily: "var(--font-mono), monospace",
           fontSize: 12.5,
           color: "var(--mono-strong)",
+          maxWidth: "60vw",
+          overflow: "hidden",
         }}
       >
         <span
           style={{
+            flex: "none",
             width: 8,
             height: 8,
             borderRadius: "50%",
@@ -29,7 +32,7 @@ export default function SessionIndicator({ email }: { email: string }) {
             animation: "pulseDot 2s ease-in-out infinite",
           }}
         />
-        {email}
+        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{email}</span>
       </div>
       <form action={signOut}>
         <button
