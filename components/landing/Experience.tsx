@@ -13,7 +13,7 @@ function fmt(date: string | null): string | null {
 
 function period(job: ExperienceRow): string {
   const start = fmt(job.fecha_inicio) ?? "";
-  const end = job.fecha_fin ? fmt(job.fecha_fin) : "Presente";
+  const end = job.fecha_fin ? fmt(job.fecha_fin) ?? "Presente" : "Presente";
   return start ? `${start} — ${end}` : end;
 }
 
