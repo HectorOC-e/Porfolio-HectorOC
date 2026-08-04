@@ -9,19 +9,16 @@ export default function MobileNav() {
   const pathname = usePathname();
 
   return (
+    // `display` lives in the class: an inline display would override `hidden`.
     <nav
-      className="min-[821px]:hidden"
+      className="min-[821px]:hidden flex"
       style={{
-        display: "flex",
         gap: 8,
         overflowX: "auto",
+        WebkitOverflowScrolling: "touch",
+        scrollbarWidth: "none",
         padding: "10px clamp(14px,4vw,24px)",
         borderBottom: "1px solid var(--brd)",
-        background: "var(--nav)",
-        backdropFilter: "blur(14px)",
-        position: "sticky",
-        top: 0,
-        zIndex: 19,
       }}
     >
       {NAV.map((item) => {

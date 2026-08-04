@@ -1,4 +1,5 @@
 import { createClient } from "./server";
+import { createPublicClient } from "./public";
 import type { Tables } from "./types";
 
 export type Profile = Tables<"profile">;
@@ -33,19 +34,19 @@ export type StackGroup = {
 };
 
 export async function getProfile(): Promise<Profile | null> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data } = await supabase.from("profile").select("*").limit(1).maybeSingle();
   return data;
 }
 
 export async function getServices(): Promise<Service[]> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data } = await supabase.from("services").select("*").order("orden", { ascending: true });
   return data ?? [];
 }
 
 export async function getSkills(): Promise<Skill[]> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data } = await supabase
     .from("skills")
     .select("*")
@@ -75,7 +76,7 @@ export async function getStackGroups(): Promise<StackGroup[]> {
 }
 
 export async function getExperience(): Promise<Experience[]> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data } = await supabase
     .from("experience")
     .select("*")
@@ -84,7 +85,7 @@ export async function getExperience(): Promise<Experience[]> {
 }
 
 export async function getProjects(): Promise<Project[]> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data } = await supabase
     .from("projects")
     .select("*")
@@ -93,7 +94,7 @@ export async function getProjects(): Promise<Project[]> {
 }
 
 export async function getTestimonials(): Promise<Testimonial[]> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data } = await supabase
     .from("testimonials")
     .select("*")

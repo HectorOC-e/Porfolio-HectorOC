@@ -17,38 +17,48 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     <div style={{ display: "flex", minHeight: "100vh" }}>
       <Sidebar />
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
-        <header
+        {/*
+          Header and mobile nav share ONE sticky container. Sticking them
+          separately at top:0 makes the nav slide underneath the header.
+        */}
+        <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 12,
-            flexWrap: "wrap",
-            padding: "14px clamp(18px,4vw,40px)",
-            borderBottom: "1px solid var(--brd)",
-            background: "var(--nav)",
-            backdropFilter: "blur(14px)",
             position: "sticky",
             top: 0,
             zIndex: 20,
+            background: "var(--nav)",
+            backdropFilter: "blur(14px)",
+            WebkitBackdropFilter: "blur(14px)",
           }}
         >
-          <a
-            href="/"
-            target="_blank"
+          <header
             style={{
-              fontFamily: "var(--font-mono), monospace",
-              fontSize: 13,
-              color: "var(--dim)",
-              textDecoration: "none",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12,
+              flexWrap: "wrap",
+              padding: "14px clamp(14px,4vw,40px)",
+              borderBottom: "1px solid var(--brd)",
             }}
           >
-            ver landing ↗
-          </a>
-          <SessionIndicator email={user.email ?? "sesión activa"} />
-        </header>
-        <MobileNav />
-        <main style={{ flex: 1, padding: "clamp(20px,4vw,40px)", maxWidth: 1000, width: "100%" }}>
+            <a
+              href="/"
+              target="_blank"
+              style={{
+                fontFamily: "var(--font-mono), monospace",
+                fontSize: 13,
+                color: "var(--dim)",
+                textDecoration: "none",
+              }}
+            >
+              ver landing ↗
+            </a>
+            <SessionIndicator email={user.email ?? "sesión activa"} />
+          </header>
+          <MobileNav />
+        </div>
+        <main style={{ flex: 1, padding: "clamp(16px,4vw,40px)", maxWidth: 1000, width: "100%" }}>
           {children}
         </main>
       </div>

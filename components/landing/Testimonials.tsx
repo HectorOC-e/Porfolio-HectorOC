@@ -76,6 +76,8 @@ export default function Testimonials({ testimonials }: { testimonials: Testimoni
   const paused = useRef(false);
 
   useEffect(() => {
+    // Auto-advancing content is motion; honour the user's system preference.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setInterval(() => {
       if (paused.current) return;
       setTi((prev) => (prev + 1) % items.length);
@@ -115,7 +117,10 @@ export default function Testimonials({ testimonials }: { testimonials: Testimoni
               background: `radial-gradient(70% 90% at 100% 0%, ${shadow}, transparent 60%)`,
             }}
           />
+          {/* Decorative — hidden on narrow screens where it lands on the quote. */}
           <div
+            aria-hidden="true"
+            className="max-[560px]:hidden"
             style={{
               position: "absolute",
               top: 20,
@@ -177,9 +182,11 @@ export default function Testimonials({ testimonials }: { testimonials: Testimoni
               key={i}
               onClick={() => setTi(i)}
               aria-label={`Ver testimonio ${i + 1}`}
+              aria-current={i === ti}
               style={{
                 height: 8,
                 width: i === ti ? 26 : 8,
+                minWidth: 8,
                 padding: 0,
                 border: "none",
                 borderRadius: 100,

@@ -1,5 +1,5 @@
 import Reveal from "./Reveal";
-import { SectionHeading, sectionStyle } from "./Section";
+import { SectionHeading, sectionStyle, CHIP_GRID } from "./Section";
 import type { StackGroup } from "@/lib/supabase/queries";
 
 export default function Stack({ groups }: { groups: StackGroup[] }) {
@@ -8,12 +8,12 @@ export default function Stack({ groups }: { groups: StackGroup[] }) {
   return (
     <section id="stack" style={sectionStyle()}>
       <SectionHeading index="02" eyebrow="STACK" title="Herramientas del oficio" />
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: 20 }}>
+      <div className={CHIP_GRID} style={{ gap: 20 }}>
         {groups.map((group) => (
           <Reveal
             key={group.name}
             style={{
-              padding: 24,
+              padding: "clamp(18px,5vw,24px)",
               borderRadius: 18,
               background: "var(--panel)",
               border: "1px solid var(--brd)",
@@ -61,7 +61,16 @@ export default function Stack({ groups }: { groups: StackGroup[] }) {
                   }}
                 >
                   {tech.logo ? (
-                    <img src={tech.logo} alt="" style={{ width: 14, height: 14, objectFit: "contain" }} />
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={tech.logo}
+                      alt=""
+                      width={14}
+                      height={14}
+                      loading="lazy"
+                      decoding="async"
+                      style={{ width: 14, height: 14, flex: "none", objectFit: "contain" }}
+                    />
                   ) : null}
                   {tech.name}
                 </span>

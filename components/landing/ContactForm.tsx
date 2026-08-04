@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import { submitContact, type ContactState } from "@/app/(public)/actions";
 
@@ -52,10 +53,24 @@ function SubmitButton() {
 
 export default function ContactForm() {
   const [state, formAction] = useFormState(submitContact, initialState);
+  // Time the form has been on screen. A submit that arrives within a couple of
+  // seconds of mount is a script, not a person. Stamped in an effect rather than
+  // at render so the server and client markup agree during hydration.
+  const mountedAt = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (mountedAt.current) mountedAt.current.value = String(Date.now());
+  }, []);
 
   return (
     <form action={formAction}>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 16 }}>
+      {/* Honeypot: invisible to people, irresistible to form-filling bots. */}
+      <div aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, overflow: "hidden" }}>
+        <label htmlFor="empresa_web">No rellenar</label>
+        <input id="empresa_web" name="empresa_web" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
+      <input ref={mountedAt} type="hidden" name="_mounted_at" defaultValue="" />
+
+      <div className="grid grid-cols-1 min-[440px]:grid-cols-2" style={{ gap: 16 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
           <label style={labelStyle}>nombre</label>
           <input name="nombre" placeholder="Tu nombre" style={inputStyle} required />

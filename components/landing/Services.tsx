@@ -1,5 +1,5 @@
 import Reveal from "./Reveal";
-import { SectionHeading, sectionStyle } from "./Section";
+import { SectionHeading, sectionStyle, CARD_GRID } from "./Section";
 import type { Service } from "@/lib/supabase/queries";
 
 const DEFAULTS: Pick<Service, "titulo" | "descripcion" | "color" | "tags">[] = [
@@ -55,7 +55,7 @@ export default function Services({ services }: { services: Service[] }) {
   return (
     <section id="services" style={sectionStyle()}>
       <SectionHeading index="01" eyebrow="SERVICIOS" title="Cómo puedo ayudarte" />
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(258px,1fr))", gap: 22 }}>
+      <div className={CARD_GRID} style={{ gap: 22 }}>
         {items.map((s, i) => {
           const color = s.color || "#22d3ee";
           return (
@@ -65,7 +65,7 @@ export default function Services({ services }: { services: Service[] }) {
               style={{
                 display: "flex",
                 flexDirection: "column",
-                padding: 28,
+                padding: "clamp(20px,5vw,28px)",
                 borderRadius: 20,
                 background: "var(--panel)",
                 border: "1px solid var(--brd)",
