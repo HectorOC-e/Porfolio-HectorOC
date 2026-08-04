@@ -9,9 +9,10 @@ export default function ThemeToggle() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const stored = (localStorage.getItem("theme") as Theme | null) ?? "dark";
-    setTheme(stored);
-    document.documentElement.dataset.theme = stored;
+    // The blocking script in <head> already resolved and applied the theme
+    // (stored preference, else system). Adopt it instead of re-deciding.
+    const applied = document.documentElement.dataset.theme;
+    setTheme(applied === "light" ? "light" : "dark");
     setMounted(true);
   }, []);
 

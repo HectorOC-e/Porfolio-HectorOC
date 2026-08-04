@@ -21,14 +21,23 @@ export default async function MessagesAdminPage() {
           <Card key={m.id} style={{ opacity: m.leido ? 0.72 : 1 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
               <div style={{ minWidth: 0 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  {!m.leido && <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#22d3ee", boxShadow: "0 0 8px #22d3ee" }} />}
+                <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+                  {!m.leido && <span style={{ width: 8, height: 8, flex: "none", borderRadius: "50%", background: "#22d3ee", boxShadow: "0 0 8px #22d3ee" }} />}
                   <span style={{ color: "var(--heading)", fontSize: 15, fontWeight: 600 }}>{m.nombre}</span>
-                  <a href={`mailto:${m.email}`} style={{ color: "var(--mono)", fontFamily: "var(--font-mono), monospace", fontSize: 12.5, textDecoration: "none" }}>
+                  <a
+                    href={`mailto:${m.email}`}
+                    style={{
+                      color: "var(--mono)",
+                      fontFamily: "var(--font-mono), monospace",
+                      fontSize: 12.5,
+                      textDecoration: "none",
+                      overflowWrap: "anywhere",
+                    }}
+                  >
                     {m.email}
                   </a>
                 </div>
-                <p style={{ margin: "10px 0 0", color: "var(--dim)", fontSize: 14.5, lineHeight: 1.6, whiteSpace: "pre-wrap" }}>{m.mensaje}</p>
+                <p style={{ margin: "10px 0 0", color: "var(--dim)", fontSize: 14.5, lineHeight: 1.6, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{m.mensaje}</p>
               </div>
               <span style={{ color: "var(--mono)", fontFamily: "var(--font-mono), monospace", fontSize: 12, whiteSpace: "nowrap" }}>
                 {new Date(m.created_at).toLocaleString("es")}

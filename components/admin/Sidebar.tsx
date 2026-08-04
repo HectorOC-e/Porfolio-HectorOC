@@ -16,14 +16,14 @@ export default function Sidebar() {
         background: "var(--nav)",
         backdropFilter: "blur(14px)",
         padding: "22px 16px",
-        display: "flex",
-        flexDirection: "column",
         gap: 4,
         position: "sticky",
         top: 0,
         height: "100vh",
       }}
-      className="max-[820px]:hidden"
+      // `display` must come from the class — an inline display beats `hidden`,
+      // which is why the sidebar and the mobile nav were both showing at once.
+      className="max-[820px]:hidden flex flex-col"
     >
       <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "4px 8px 20px" }}>
         <span

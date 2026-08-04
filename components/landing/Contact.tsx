@@ -24,7 +24,7 @@ export default function Contact({ profile }: { profile: Profile | null }) {
         zIndex: 10,
         maxWidth: 980,
         margin: "40px auto 0",
-        padding: "60px clamp(20px,6vw,80px) 90px",
+        padding: "60px clamp(16px,6vw,80px) 90px",
       }}
     >
       <Reveal
@@ -56,7 +56,7 @@ export default function Contact({ profile }: { profile: Profile | null }) {
           <h2
             style={{
               margin: "12px 0 0",
-              fontSize: "clamp(30px,5vw,52px)",
+              fontSize: "clamp(28px,7vw,52px)",
               fontWeight: 800,
               letterSpacing: "-0.02em",
               lineHeight: 1.05,
@@ -104,7 +104,18 @@ export default function Contact({ profile }: { profile: Profile | null }) {
                     border: "1px solid var(--brd)",
                   }}
                 >
-                  {s.logo ? <img src={s.logo} alt="" style={{ width: 14, height: 14, objectFit: "contain" }} /> : null}
+                  {s.logo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={s.logo}
+                      alt=""
+                      width={14}
+                      height={14}
+                      loading="lazy"
+                      decoding="async"
+                      style={{ width: 14, height: 14, flex: "none", objectFit: "contain" }}
+                    />
+                  ) : null}
                   {s.dot ? <span style={{ width: 8, height: 8, borderRadius: "50%", background: s.dot, boxShadow: `0 0 8px ${s.dot}` }} /> : null}
                   {s.label}
                 </a>

@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Reveal from "./Reveal";
 import Typewriter from "./Typewriter";
 import type { Profile } from "@/lib/supabase/queries";
@@ -23,7 +22,7 @@ export default function Hero({
         zIndex: 10,
         maxWidth: 1180,
         margin: "0 auto",
-        padding: "clamp(60px,11vh,132px) clamp(20px,6vw,80px) 88px",
+        padding: "clamp(48px,11vh,132px) clamp(16px,6vw,80px) 88px",
         overflow: "hidden",
       }}
     >
@@ -45,11 +44,19 @@ export default function Hero({
         }}
       />
 
-      <Reveal style={{ display: "flex", alignItems: "center", gap: 22, marginBottom: 28 }}>
+      <Reveal
+        style={{
+          display: "flex",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: "clamp(14px,3vw,22px)",
+          marginBottom: 28,
+        }}
+      >
         <div
           style={{
-            width: 88,
-            height: 88,
+            width: "clamp(64px,17vw,88px)",
+            height: "clamp(64px,17vw,88px)",
             flex: "none",
             borderRadius: "50%",
             overflow: "hidden",
@@ -61,13 +68,22 @@ export default function Hero({
           }}
         >
           {profile?.foto_url ? (
-            <Image src={profile.foto_url} alt={nombre} width={88} height={88} style={{ objectFit: "cover", width: 88, height: 88 }} />
+            // Operator-supplied URL from any host — kept off next/image so it is
+            // not constrained by the (deliberately scoped) remotePatterns list.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={profile.foto_url}
+              alt={nombre}
+              width={88}
+              height={88}
+              style={{ objectFit: "cover", width: "100%", height: "100%" }}
+            />
           ) : (
             <span
               style={{
                 fontFamily: "var(--font-mono), monospace",
                 fontWeight: 800,
-                fontSize: 30,
+                fontSize: "clamp(22px,6vw,30px)",
                 color: "#22d3ee",
               }}
             >
@@ -85,11 +101,11 @@ export default function Hero({
             border: "1px solid rgba(34,211,238,0.25)",
             background: "rgba(34,211,238,0.06)",
             fontFamily: "var(--font-mono), monospace",
-            fontSize: 12.5,
+            fontSize: "clamp(11.5px,3vw,12.5px)",
             color: "#22d3ee",
           }}
         >
-          <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#22d3ee", boxShadow: "0 0 10px #22d3ee" }} />
+          <span style={{ width: 8, height: 8, flex: "none", borderRadius: "50%", background: "#22d3ee", boxShadow: "0 0 10px #22d3ee" }} />
           Disponible para nuevos proyectos
         </div>
       </Reveal>
@@ -127,10 +143,11 @@ export default function Hero({
           style={{
             position: "relative",
             margin: 0,
-            fontSize: "clamp(54px,9.2vw,116px)",
+            fontSize: "clamp(40px,11vw,116px)",
             lineHeight: 0.96,
             fontWeight: 900,
             letterSpacing: "-0.045em",
+            overflowWrap: "break-word",
             background: "var(--name-grad)",
             backgroundSize: "250% 100%",
             WebkitBackgroundClip: "text",
@@ -153,7 +170,8 @@ export default function Hero({
           marginTop: 22,
           padding: "11px 18px",
           borderRadius: 12,
-          minWidth: "min(420px,86vw)",
+          width: "100%",
+          maxWidth: 420,
           background: "var(--panel)",
           border: "1px solid var(--brd-strong)",
           backdropFilter: "blur(10px)",
@@ -185,9 +203,11 @@ export default function Hero({
       <Reveal style={{ display: "flex", flexWrap: "wrap", gap: 16, marginTop: 38 }}>
         <a
           href="#work"
+          className="max-[420px]:w-full max-[420px]:justify-center"
           style={{
             display: "inline-flex",
             alignItems: "center",
+            justifyContent: "center",
             gap: 10,
             padding: "15px 28px",
             borderRadius: 12,
@@ -203,9 +223,11 @@ export default function Hero({
         </a>
         <a
           href="#contact"
+          className="max-[420px]:w-full max-[420px]:justify-center"
           style={{
             display: "inline-flex",
             alignItems: "center",
+            justifyContent: "center",
             gap: 10,
             padding: "15px 28px",
             borderRadius: 12,
@@ -230,13 +252,23 @@ export default function Hero({
           marginTop: 46,
           padding: "11px 16px",
           borderRadius: 12,
+          maxWidth: "100%",
           background: "var(--panel)",
           border: "1px solid var(--brd)",
           backdropFilter: "blur(8px)",
         }}
       >
-        <img src="https://cdn.simpleicons.org/anthropic/d97757" alt="Anthropic" style={{ width: 16, height: 16 }} />
-        <span style={{ fontFamily: "var(--font-mono), monospace", fontSize: 13, color: "var(--mono-strong)" }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="https://cdn.simpleicons.org/anthropic/d97757"
+          alt="Anthropic"
+          width={16}
+          height={16}
+          loading="lazy"
+          decoding="async"
+          style={{ width: 16, height: 16, flex: "none" }}
+        />
+        <span style={{ fontFamily: "var(--font-mono), monospace", fontSize: "clamp(11.5px,3vw,13px)", color: "var(--mono-strong)" }}>
           Flujo de trabajo <span style={{ color: "#d97757" }}>pair-programming con Claude</span>{" "}
           <span style={{ color: "var(--mono)" }}>·</span> Anthropic
         </span>

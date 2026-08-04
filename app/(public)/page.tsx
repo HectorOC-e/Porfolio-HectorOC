@@ -14,7 +14,12 @@ import {
   getTestimonials,
 } from "@/lib/supabase/queries";
 
-export const dynamic = "force-dynamic";
+/**
+ * ISR: the landing is served from the CDN and refreshed every 5 minutes.
+ * Admin writes call `revalidatePath("/")` (see app/admin/crud-actions.ts), so
+ * content edits are visible immediately — the window is only a ceiling.
+ */
+export const revalidate = 300;
 
 const DEFAULT_ROLES = [
   "Full-Stack Developer",

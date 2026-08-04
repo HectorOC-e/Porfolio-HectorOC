@@ -41,7 +41,7 @@ export function Card({ children, style }: { children: ReactNode; style?: CSSProp
   return (
     <div
       style={{
-        padding: 22,
+        padding: "clamp(16px,4vw,22px)",
         borderRadius: 16,
         background: "var(--panel)",
         border: "1px solid var(--brd)",
@@ -57,8 +57,11 @@ export function Card({ children, style }: { children: ReactNode; style?: CSSProp
 }
 
 export function Grid2({ children }: { children: ReactNode }) {
+  // Explicit breakpoint instead of auto-fit: a minmax() track never shrinks
+  // below its own minimum, so narrow phones get a sideways scroll instead of
+  // a stacked form.
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 14 }}>
+    <div className="grid grid-cols-1 min-[520px]:grid-cols-2" style={{ gap: 14 }}>
       {children}
     </div>
   );
