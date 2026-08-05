@@ -10,6 +10,39 @@ export type Project = Tables<"projects">;
 export type Testimonial = Tables<"testimonials">;
 export type ContactMessage = Tables<"contact_messages">;
 
+/**
+ * Raised when the database could not be reached or refused a read.
+ *
+ * This exists so "the database is down" stops looking like "there is no
+ * content". Swallowing the error with `data ?? []` is what made a paused
+ * Supabase project render as a portfolio with no stack, no experience and no
+ * projects — and, under ISR, get that empty page cached and served as if it
+ * were intentional.
+ *
+ * Letting it throw means Next never caches the broken render: it keeps serving
+ * the last good page and retries on the next revalidation. At build time it
+ * fails the build, which leaves the previous deployment live. Both beat
+ * publishing an empty portfolio.
+ */
+export class ContentUnavailableError extends Error {
+  constructor(table: string, cause: string) {
+    super(`No se pudo leer "${table}" de Supabase: ${cause}`);
+    this.name = "ContentUnavailableError";
+  }
+}
+
+/**
+ * Escape hatch for builds that have no database behind them (CI compiles with
+ * placeholder credentials). Never set this on a real deployment.
+ */
+const ALLOW_MISSING_CONTENT = process.env.ALLOW_MISSING_CONTENT === "1";
+
+function check(table: string, error: { message: string } | null): void {
+  if (!error) return;
+  if (ALLOW_MISSING_CONTENT) return;
+  throw new ContentUnavailableError(table, error.message);
+}
+
 /** Category -> brand styling for the Stack section (color / glow border / shadow bg). */
 const CATEGORY_STYLE: Record<string, { color: string; glow: string; shadow: string }> = {
   Frontend: { color: "#22d3ee", glow: "rgba(34,211,238,0.45)", shadow: "rgba(34,211,238,0.1)" },
@@ -35,22 +68,28 @@ export type StackGroup = {
 
 export async function getProfile(): Promise<Profile | null> {
   const supabase = createPublicClient();
-  const { data } = await supabase.from("profile").select("*").limit(1).maybeSingle();
+  const { data, error } = await supabase.from("profile").select("*").limit(1).maybeSingle();
+  check("profile", error);
   return data;
 }
 
 export async function getServices(): Promise<Service[]> {
   const supabase = createPublicClient();
-  const { data } = await supabase.from("services").select("*").order("orden", { ascending: true });
+  const { data, error } = await supabase
+    .from("services")
+    .select("*")
+    .order("orden", { ascending: true });
+  check("services", error);
   return data ?? [];
 }
 
 export async function getSkills(): Promise<Skill[]> {
   const supabase = createPublicClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("skills")
     .select("*")
     .order("orden", { ascending: true });
+  check("skills", error);
   return data ?? [];
 }
 
@@ -77,37 +116,41 @@ export async function getStackGroups(): Promise<StackGroup[]> {
 
 export async function getExperience(): Promise<Experience[]> {
   const supabase = createPublicClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("experience")
     .select("*")
     .order("orden", { ascending: true });
+  check("experience", error);
   return data ?? [];
 }
 
 export async function getProjects(): Promise<Project[]> {
   const supabase = createPublicClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("projects")
     .select("*")
     .order("orden", { ascending: true });
+  check("projects", error);
   return data ?? [];
 }
 
 export async function getTestimonials(): Promise<Testimonial[]> {
   const supabase = createPublicClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("testimonials")
     .select("*")
     .order("orden", { ascending: true });
+  check("testimonials", error);
   return data ?? [];
 }
 
 /** Authenticated-only (RLS): contact inbox. */
 export async function getMessages(): Promise<ContactMessage[]> {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("contact_messages")
     .select("*")
     .order("created_at", { ascending: false });
+  check("contact_messages", error);
   return data ?? [];
 }

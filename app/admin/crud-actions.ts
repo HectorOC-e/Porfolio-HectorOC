@@ -1,7 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { CONTENT_TAG } from "@/lib/supabase/public";
 import type { TablesInsert } from "@/lib/supabase/types";
 
 export type ActionState = { ok: boolean; message?: string; error?: string };
@@ -30,6 +31,9 @@ function list(fd: FormData, key: string): string[] {
 }
 
 function revalidateAll(extra?: string) {
+  // Purge the cached PostgREST responses first. Without this, revalidatePath
+  // re-renders the page from the same stale bodies and the edit stays invisible.
+  revalidateTag(CONTENT_TAG);
   revalidatePath("/");
   if (extra) revalidatePath(extra);
 }
