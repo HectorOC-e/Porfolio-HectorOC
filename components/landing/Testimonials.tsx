@@ -15,39 +15,6 @@ type Item = {
   avatarBg: string;
 };
 
-const PLACEHOLDERS: Item[] = [
-  {
-    quote:
-      "Hector transformó nuestra idea en un producto en producción en semanas. Su dominio del stack y su ojo para el detalle son excepcionales.",
-    name: "María Fernández",
-    role: "CTO · Nebula Labs",
-    initials: "MF",
-    accent: "#22d3ee",
-    shadow: "rgba(34,211,238,0.18)",
-    avatarBg: "linear-gradient(135deg,#22d3ee,#38bdf8)",
-  },
-  {
-    quote:
-      "Pocas veces trabajas con alguien que entiende negocio y código a la vez. Integró IA en nuestro flujo y multiplicó la productividad del equipo.",
-    name: "Daniel Ortega",
-    role: "Head of Product · Vortex AI",
-    initials: "DO",
-    accent: "#a855f7",
-    shadow: "rgba(168,85,247,0.18)",
-    avatarBg: "linear-gradient(135deg,#a855f7,#8b5cf6)",
-  },
-  {
-    quote:
-      "Entrega impecable, comunicación clara y cero drama. Es el tipo de developer que quieres en cualquier proyecto crítico.",
-    name: "Laura Giménez",
-    role: "Engineering Manager · Deloitte",
-    initials: "LG",
-    accent: "#4ade80",
-    shadow: "rgba(74,222,128,0.18)",
-    avatarBg: "linear-gradient(135deg,#4ade80,#22d3ee)",
-  },
-];
-
 const ACCENTS = ["#22d3ee", "#a855f7", "#4ade80", "#f59e0b"];
 
 function toItem(t: Testimonial, i: number): Item {
@@ -70,12 +37,17 @@ function toItem(t: Testimonial, i: number): Item {
 }
 
 export default function Testimonials({ testimonials }: { testimonials: Testimonial[] }) {
-  const items = testimonials.length > 0 ? testimonials.map(toItem) : PLACEHOLDERS;
+  // No invented stand-ins. An empty table hides the section, the same way
+  // Experience and Projects behave — a portfolio should never show quotes
+  // attributed to people who did not say them.
+  const items = testimonials.map(toItem);
   const [ti, setTi] = useState(0);
   const cardRef = useRef<HTMLDivElement>(null);
   const paused = useRef(false);
 
   useEffect(() => {
+    // Nothing to rotate through, and `% 0` would be NaN.
+    if (items.length < 2) return;
     // Auto-advancing content is motion; honour the user's system preference.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setInterval(() => {
@@ -85,7 +57,10 @@ export default function Testimonials({ testimonials }: { testimonials: Testimoni
     return () => clearInterval(timer);
   }, [items.length]);
 
+  // After the hooks, so hook order stays stable across renders.
   const current = items[ti] ?? items[0];
+  if (!current) return null;
+
   const shadow = `${current.accent}2e`;
 
   return (
@@ -176,6 +151,7 @@ export default function Testimonials({ testimonials }: { testimonials: Testimoni
             </div>
           </div>
         </Reveal>
+        {items.length > 1 && (
         <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 10, marginTop: 28 }}>
           {items.map((_, i) => (
             <button
@@ -198,6 +174,7 @@ export default function Testimonials({ testimonials }: { testimonials: Testimoni
             />
           ))}
         </div>
+        )}
       </div>
     </section>
   );
