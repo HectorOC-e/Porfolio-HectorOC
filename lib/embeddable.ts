@@ -1,6 +1,21 @@
 export type Verdict = { embeddable: boolean; reason: string };
 
 /**
+ * Whether a response is a trustworthy source of framing headers.
+ *
+ * Bot-mitigation interstitials (Cloudflare in particular) are served to
+ * datacenter IPs like Vercel's but not to real visitors, and they carry
+ * `X-Frame-Options: SAMEORIGIN` of their own. Believing those headers marks a
+ * perfectly embeddable site as blocked. Headers only describe the real page
+ * when the response is a normal 2xx that was not mitigated.
+ */
+export function isConclusive(status: number, headers: Headers): boolean {
+  if (status < 200 || status >= 300) return false;
+  if (headers.get("cf-mitigated")) return false;
+  return true;
+}
+
+/**
  * Decides whether a response's headers permit the page being framed by `origin`.
  *
  * `X-Frame-Options` is all-or-nothing for third parties: both `deny` and

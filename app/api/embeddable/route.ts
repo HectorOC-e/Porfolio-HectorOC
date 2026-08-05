@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createPublicClient } from "@/lib/supabase/public";
 import { SITE_URL } from "@/lib/site";
-import { verdictFromHeaders, type Verdict } from "@/lib/embeddable";
+import { verdictFromHeaders, isConclusive, type Verdict } from "@/lib/embeddable";
 
 /**
  * Reports whether a project's demo URL can be shown inside an iframe.
@@ -46,9 +46,22 @@ export async function GET(request: Request) {
       method: "GET",
       redirect: "follow",
       signal: AbortSignal.timeout(TIMEOUT_MS),
-      headers: { "user-agent": "portfolio-preview-check" },
+      headers: {
+        // Look like a browser. A bot-shaped user-agent gets challenged by
+        // Cloudflare and friends, and the challenge page's headers are not the
+        // site's headers.
+        "user-agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "accept-language": "es-ES,es;q=0.9,en;q=0.8",
+      },
     });
-    verdict = verdictFromHeaders(res.headers, SITE_URL);
+
+    verdict = isConclusive(res.status, res.headers)
+      ? verdictFromHeaders(res.headers, SITE_URL)
+      : // Challenged or errored: we learned nothing about the real page, so let
+        // the browser try. Its own load timeout is the backstop.
+        { embeddable: true, reason: `inconclusive (status ${res.status}); deferring to the client` };
   } catch {
     // Unreachable from the server. Let the client try anyway — its own iframe
     // timeout is the backstop.
