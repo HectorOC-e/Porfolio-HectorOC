@@ -17,7 +17,7 @@ const DESKTOP_HEIGHT = 800;
  * `frame-ancestors` CSP produce a blank frame that we cannot inspect
  * cross-origin, so a timeout is the only signal available.
  */
-const LOAD_TIMEOUT_MS = 6000;
+const LOAD_TIMEOUT_MS = 12000;
 
 function statusStyle(estado: string) {
   const e = estado.toLowerCase();
@@ -225,7 +225,17 @@ function PreviewModal({
   onClose: () => void;
 }) {
   const [loaded, setLoaded] = useState(false);
-  const [blocked, setBlocked] = useState(false);
+  /**
+   * Two different reasons to show the fallback, deliberately kept apart.
+   *
+   * `serverBlocked` is definitive — the target's own headers refuse framing, so
+   * the iframe is pointless and gets unmounted. `timedOut` is only a guess that
+   * the frame is stuck; a slow app on a phone hits it routinely. The frame stays
+   * mounted in that case and the fallback clears itself if the load lands late.
+   */
+  const [serverBlocked, setServerBlocked] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
+  const blocked = serverBlocked || (timedOut && !loaded);
   // A 1280px render scaled into a 360px phone is unreadable, so narrow screens
   // start on the fluid (1:1) view instead of the scaled desktop shot.
   const [mode, setMode] = useState<Mode>(() =>
@@ -273,7 +283,7 @@ function PreviewModal({
     fetch(`/api/embeddable?url=${encodeURIComponent(url)}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((v: { embeddable?: boolean } | null) => {
-        if (!cancelled && v && v.embeddable === false) setBlocked(true);
+        if (!cancelled && v && v.embeddable === false) setServerBlocked(true);
       })
       .catch(() => {
         /* Inconclusive — the load timeout below still covers us. */
@@ -283,12 +293,12 @@ function PreviewModal({
     };
   }, [url]);
 
-  // Backstop: a frame that never loads at all is treated as refused.
+  // Backstop for a frame that appears stuck. Advisory only — see `timedOut`.
   useEffect(() => {
-    if (loaded || blocked) return;
-    const timer = setTimeout(() => setBlocked(true), LOAD_TIMEOUT_MS);
+    if (loaded || serverBlocked) return;
+    const timer = setTimeout(() => setTimedOut(true), LOAD_TIMEOUT_MS);
     return () => clearTimeout(timer);
-  }, [loaded, blocked]);
+  }, [loaded, serverBlocked]);
 
   const onLoad = useCallback(() => setLoaded(true), []);
 
@@ -412,7 +422,7 @@ function PreviewModal({
 
         {/* stage */}
         <div ref={stageRef} style={{ position: "relative", flex: 1, overflow: "hidden", background: "var(--panel-input)" }}>
-          {!blocked && iframe}
+          {!serverBlocked && iframe}
 
           {!loaded && !blocked && (
             <div style={overlayStyle}>
@@ -431,8 +441,12 @@ function PreviewModal({
 
           {blocked && (
             <div style={{ ...overlayStyle, flexDirection: "column", gap: 14, padding: 28, textAlign: "center" }}>
-              <span style={{ fontSize: 30 }}>🔒</span>
-              <strong style={{ fontSize: 16, color: "var(--heading)" }}>Este sitio no permite incrustarse</strong>
+              <span style={{ fontSize: 30 }}>{serverBlocked ? "🔒" : "⏳"}</span>
+              <strong style={{ fontSize: 16, color: "var(--heading)" }}>
+                {serverBlocked
+                  ? "Este sitio no permite incrustarse"
+                  : "La vista previa está tardando demasiado"}
+              </strong>
               <p style={{ margin: 0, maxWidth: 420, fontSize: 14, lineHeight: 1.6, color: "var(--dim)" }}>
                 {description}
               </p>
